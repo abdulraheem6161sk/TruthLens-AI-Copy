@@ -5,16 +5,19 @@ from werkzeug.utils import secure_filename
 import os
 import uuid
 
+# Create Flask application
 app = Flask(__name__)
 
-# Allow website to communicate with backend
+# Enable frontend-backend communication
 CORS(app)
 
+# Upload configuration
 UPLOAD_FOLDER = "uploads"
 
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024
 
+# Allowed media extensions
 ALLOWED_EXTENSIONS = {
     "png", "jpg", "jpeg",
     "mp4", "avi", "mov",
@@ -24,7 +27,9 @@ ALLOWED_EXTENSIONS = {
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 
+# Check allowed file types
 def allowed_file(filename):
+
     return (
         "." in filename
         and filename.rsplit(".", 1)[1].lower()
@@ -32,8 +37,10 @@ def allowed_file(filename):
     )
 
 
-@app.route("/")
+# Backend home page
+@app.route("/", methods=["GET"])
 def home():
+
     return jsonify({
         "message": "Welcome to TruthLens AI Backend",
         "team": "THUNDER",
@@ -41,21 +48,29 @@ def home():
     })
 
 
+# Media upload API
 @app.route("/upload", methods=["POST"])
 def upload_file():
 
     if "file" not in request.files:
-        return jsonify({"error": "No file uploaded"}), 400
+        return jsonify({
+            "error": "No file uploaded"
+        }), 400
 
     file = request.files["file"]
 
     if file.filename == "":
-        return jsonify({"error": "Select a file"}), 400
+        return jsonify({
+            "error": "Please select a file"
+        }), 400
 
     if not allowed_file(file.filename):
-        return jsonify({"error": "Unsupported file type"}), 400
+        return jsonify({
+            "error": "Unsupported file type"
+        }), 400
 
     filename = secure_filename(file.filename)
+
     unique_name = str(uuid.uuid4()) + "_" + filename
 
     filepath = os.path.join(
@@ -66,11 +81,22 @@ def upload_file():
     file.save(filepath)
 
     return jsonify({
-        "message": "Upload successful",
+        "message": "File uploaded successfully",
         "filename": filename,
-        "status": "Waiting for AI analysis"
+        "status": "Waiting for AI analysis",
+        "team": "THUNDER"
     })
 
 
+# Handle large file errors
+@app.errorhandler(413)
+def file_too_large(error):
+
+    return jsonify({
+        "error": "File size exceeds 50 MB limit"
+    }), 413
+
+
 if __name__ == "__main__":
-    app.run(debug=True)
+
+    app.run(host="0.0.0.0", port=5000)
