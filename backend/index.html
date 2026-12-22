@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TruthLens AI</title>
+</head>
+<body>
+
+    <h1>TruthLens AI</h1>
+
+    <h2>Deepfake Detection System</h2>
+
+    <p>Welcome to TruthLens AI - Team THUNDER</p>
+
+    <p>Upload your media to verify authenticity.</p>
+
+    <input type="file" id="media"
+    accept="image/*,video/*,audio/*">
+
+    <button onclick="checkFile()">Upload Media</button>
+
+    <p id="result"></p>
+
+    <script>
+        function checkFile() {
+            let file = document.getElementById("media").files[0];
+
+            if (file) {
+                document.getElementById("result").innerHTML =
+                "File selected: " + file.name;
+            } else {
+                document.getElementById("result").innerHTML =
+                "Please select a file.";
+            }
+        }
+    </script>
+
+</body>
+</html>
