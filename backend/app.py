@@ -1,23 +1,19 @@
+from flask import Flask, request, jsonify
 
 from flask import Flask, request, jsonify
-from flask_cors import CORS
 from werkzeug.utils import secure_filename
 import os
 import uuid
 
-# Create Flask application
 app = Flask(__name__)
- 
-# Enable frontend-backend communication
-CORS(app)
 
-# Upload configuration
+# Upload folder
 UPLOAD_FOLDER = "uploads"
 
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024
 
-# Allowed media extensions
+# Allowed file types
 ALLOWED_EXTENSIONS = {
     "png", "jpg", "jpeg",
     "mp4", "avi", "mov",
@@ -27,7 +23,6 @@ ALLOWED_EXTENSIONS = {
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 
-# Check allowed file types
 def allowed_file(filename):
 
     return (
@@ -37,8 +32,7 @@ def allowed_file(filename):
     )
 
 
-# Backend home page
-@app.route("/", methods=["GET"])
+@app.route("/")
 def home():
 
     return jsonify({
@@ -48,7 +42,6 @@ def home():
     })
 
 
-# Media upload API
 @app.route("/upload", methods=["POST"])
 def upload_file():
 
@@ -71,6 +64,7 @@ def upload_file():
 
     filename = secure_filename(file.filename)
 
+    # Give every upload a unique name
     unique_name = str(uuid.uuid4()) + "_" + filename
 
     filepath = os.path.join(
@@ -83,20 +77,11 @@ def upload_file():
     return jsonify({
         "message": "File uploaded successfully",
         "filename": filename,
-        "status": "Waiting for AI analysis",
-        "team": "THUNDER"
+        "status": "Waiting for AI analysis"
     })
-
-
-# Handle large file errors
-@app.errorhandler(413)
-def file_too_large(error):
-
-    return jsonify({
-        "error": "File size exceeds 50 MB limit"
-    }), 413
 
 
 if __name__ == "__main__":
 
-    app.run(host="0.0.0.0", port=5000)
+    app.run(debug=True)
+app.run(host="0.0.0.0", port=5000)
