@@ -7,7 +7,7 @@ import uuid
 
 # Create Flask application
 app = Flask(__name__)
-
+ 
 # Enable frontend-backend communication
 CORS(app)
 
